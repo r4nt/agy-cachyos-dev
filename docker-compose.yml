@@ -1,0 +1,66 @@
+x-agy-common: &agy-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      BASE_IMAGE: ${BASE_IMAGE:-cachyos/cachyos-v3:latest}
+      USERNAME: ${CONTAINER_USER:-dev}
+      USER_UID: ${USER_UID:-1000}
+      USER_GID: ${USER_GID:-1000}
+      TOOLCHAIN_CACHE_BUST: ${TOOLCHAIN_CACHE_BUST:-1}
+      AGY_CACHE_BUST: ${AGY_CACHE_BUST:-1}
+  image: cachyos-agy-dev:latest
+  init: true
+  working_dir: /home/${CONTAINER_USER:-dev}/src${PROJECT_DIR:+/${PROJECT_DIR}}
+  environment:
+    PROJECT_DIR: ${PROJECT_DIR:-}
+    AGY_WORKDIR: ${AGY_WORKDIR:-}
+    AGY_INSTANCE_NAME: ${AGY_INSTANCE_NAME:-cachyos-dev}
+    RUSTC_WRAPPER: ${RUSTC_WRAPPER:-}
+    RUST_BACKTRACE: ${RUST_BACKTRACE:-1}
+  volumes:
+    # Loop in host ~/src at the same path inside the container so workspace paths
+    # remain stable and conversations stick across restarts
+    - ${HOST_SRC_DIR:-~/src}:/home/${CONTAINER_USER:-dev}/src
+
+    # Persist Antigravity CLI auth, settings, conversations, brain, and instance config
+    - agy_gemini:/home/${CONTAINER_USER:-dev}/.gemini
+
+    # Persist Rust and Python package/build caches across rebuilds
+    - cargo_registry:/home/${CONTAINER_USER:-dev}/.cargo/registry
+    - cargo_git:/home/${CONTAINER_USER:-dev}/.cargo/git
+    - dev_cache:/home/${CONTAINER_USER:-dev}/.cache
+
+    # Optional: uncomment to share host git config and SSH keys (read-only)
+    # - ~/.gitconfig:/home/${CONTAINER_USER:-dev}/.gitconfig:ro
+    # - ~/.ssh:/home/${CONTAINER_USER:-dev}/.ssh:ro
+
+services:
+  # Always-on Antigravity Remote Control service (auto-restarts on machine reboot)
+  agy-dev:
+    <<: *agy-common
+    hostname: ${AGY_INSTANCE_NAME:-cachyos-dev}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # One-off helper with host networking so your host browser can complete the
+  # localhost OAuth callback during initial sign-in:
+  #   docker compose run --rm agy-login
+  agy-login:
+    <<: *agy-common
+    profiles: ["login"]
+    network_mode: host
+    stdin_open: true
+    tty: true
+    restart: "no"
+    command: ["agy"]
+
+volumes:
+  agy_gemini:
+  cargo_registry:
+  cargo_git:
+  dev_cache:

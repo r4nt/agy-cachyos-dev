@@ -1,0 +1,9 @@
+.git
+.jj
+.env
+.env.*
+README.md
+docker-compose.yml
+scripts/
+.login-io/
+.login-url.txt
