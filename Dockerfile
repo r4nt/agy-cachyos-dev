@@ -13,6 +13,8 @@ ENV LANG=en_US.UTF-8 \
 RUN pacman -Syu --noconfirm --needed \
         base-devel \
         git \
+        github-cli \
+        jujutsu \
         curl \
         wget \
         ca-certificates \
@@ -47,6 +49,15 @@ RUN pacman -Syu --noconfirm --needed \
         python-pytest \
         uv \
         ruff \
+        nodejs \
+        npm \
+        pnpm \
+        chromium \
+        mesa \
+        ttf-liberation \
+        libwebp \
+        oxipng \
+        woff2 \
     && sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
     && locale-gen \
     && rm -rf /var/cache/pacman/pkg/*
@@ -80,7 +91,13 @@ WORKDIR /home/${USERNAME}
 ENV HOME=/home/${USERNAME} \
     CARGO_HOME=/home/${USERNAME}/.cargo \
     RUSTUP_HOME=/home/${USERNAME}/.rustup \
+    GIT_CONFIG_GLOBAL=/home/${USERNAME}/.config/git/config \
     UV_LINK_MODE=copy \
+    NPM_CONFIG_CACHE=/home/${USERNAME}/.cache/npm \
+    PNPM_STORE_DIR=/home/${USERNAME}/.cache/pnpm/store \
+    CHROME_BIN=/usr/bin/chromium \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
     PATH="/home/${USERNAME}/.local/bin:/home/${USERNAME}/.cargo/bin:${PATH}"
 
 # Pre-create mount-point directories with proper user ownership so Docker named
@@ -88,6 +105,9 @@ ENV HOME=/home/${USERNAME} \
 RUN mkdir -p \
         "${HOME}/.local/bin" \
         "${HOME}/.gemini" \
+        "${HOME}/.config/git" \
+        "${HOME}/.config/gh" \
+        "${HOME}/.config/jj" \
         "${HOME}/.cargo/registry" \
         "${HOME}/.cargo/git" \
         "${HOME}/.cache" \

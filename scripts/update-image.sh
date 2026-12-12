@@ -103,12 +103,18 @@ fi
 
 echo "==> Installed versions in updated container:"
 "${COMPOSE_CMD[@]}" exec -T agy-dev bash -lc '
-    printf "  agy:    %s\n" "$(agy --version)"
-    printf "  rustc:  %s\n" "$(rustc --version)"
-    printf "  cargo:  %s\n" "$(cargo --version)"
-    printf "  python: %s\n" "$(python --version)"
-    printf "  uv:     %s\n" "$(uv --version)"
-    printf "  ruff:   %s\n" "$(ruff --version)"
+    printf "  agy:      %s\n" "$(agy --version)"
+    printf "  rustc:    %s\n" "$(rustc --version)"
+    printf "  cargo:    %s\n" "$(cargo --version)"
+    printf "  python:   %s\n" "$(python --version)"
+    printf "  uv:       %s\n" "$(uv --version)"
+    printf "  ruff:     %s\n" "$(ruff --version)"
+    printf "  node:     %s\n" "$(node --version)"
+    printf "  npm:      %s\n" "$(npm --version)"
+    printf "  pnpm:     %s\n" "$(pnpm --version)"
+    printf "  chromium: %s\n" "$(chromium --version)"
+    printf "  gh:       %s\n" "$(gh --version | head -n 1)"
+    printf "  jj:       %s\n" "$(jj --version)"
 '
 
 echo "==> Done. Check connection with: docker compose logs --tail=20 agy-dev"

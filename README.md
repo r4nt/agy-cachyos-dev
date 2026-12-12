@@ -7,12 +7,14 @@ Docker + Docker Compose environment based on **CachyOS (`cachyos/cachyos-v3`)** 
 - **Base OS**: `cachyos/cachyos-v3:latest` (configurable via `BASE_IMAGE` in `.env`)
 - **Rust**: `rustup` (`stable`, `clippy`, `rustfmt`, `rust-analyzer`, `rust-src`), `clang` + `mold` linker, `sccache`, `cargo-nextest`, `pkgconf`, `openssl`, `cmake`, `ninja`
 - **Python**: `python`, `pip`, `uv`, `ruff`, `pytest`
-- **Dev CLI tools**: `git`, `ripgrep`, `fd`, `jq`, `just`, `tmux`, `neovim`, `openssh`, `bubblewrap`
+- **Web / Three.js / Vite**: `nodejs`, `npm`, `pnpm`, headless `chromium` + `mesa` + `ttf-liberation` (with `shm_size: 1gb` for software WebGL testing/screenshots), `libwebp`, `oxipng`, `woff2`, plus Vite ports `5173` & `4173` bound to host `127.0.0.1`
+- **Dev CLI tools**: `git`, `gh` (GitHub CLI), `jj` (Jujutsu), `ripgrep`, `fd`, `jq`, `just`, `tmux`, `neovim`, `openssh`, `bubblewrap`
 - **Antigravity CLI**: `agy` installed via the official installer, running `agy remote-control serve` in the foreground with `restart: unless-stopped`
 - **Persistence**:
   - Host `~/src` is bind-mounted to `/home/<user>/src` (same path + matching UID/GID)
   - `~/.gemini` is persisted in a named Docker volume (`agy_gemini`), preserving OAuth sign-in, `settings.json`, Remote Control instance name, conversations, and brain state across container rebuilds and host reboots
-  - Cargo registry/git caches and `~/.cache` (`uv`, `ruff`, `sccache`) are persisted in named volumes
+  - `~/.config` is persisted in a named Docker volume (`dev_config`), preserving `gh` auth, `jj` config, and `git` config (`GIT_CONFIG_GLOBAL=~/.config/git/config`) across rebuilds
+  - Cargo registry/git caches and `~/.cache` (`uv`, `ruff`, `sccache`, `npm`, `pnpm`) are persisted in named volumes
 
 ## Quick Start
 
@@ -112,6 +114,21 @@ Use the scripts in `scripts/`:
 
 Both scripts accept `--env-file <path>` if you run multiple project stacks.
 
-## Optional: Git & SSH inside the Container
+## Optional: GitHub CLI (`gh`) & Jujutsu (`jj`) Setup
 
-Uncomment the read-only `~/.gitconfig` and `~/.ssh` mounts in `docker-compose.yml` if you want `git` inside the container to reuse your host Git identity and SSH keys.
+Sign into GitHub from inside the container (uses GitHub's device-code flow, works cleanly over SSH / nested `tmux`, and persists in the `dev_config` volume):
+
+```bash
+./scripts/gh-login.sh --name "Your Name" --email "you@example.com"
+```
+
+This authenticates `gh`, runs `gh auth setup-git` for HTTPS push/pull, and saves your `git` + `jj` author identity to `~/.config` (`dev_config` volume).
+
+Alternatively, uncomment the read-only `~/.gitconfig` and `~/.ssh` mounts in `docker-compose.yml` if you prefer to reuse your host Git identity and SSH keys.
+
+## Developing Three.js + TypeScript + Vite 3D Games (GitHub Pages)
+
+- **Playtesting in your host browser**: Start Vite with `--host 0.0.0.0` (e.g. `pnpm dev -- --host 0.0.0.0`). Ports `5173` (dev) and `4173` (preview) are forwarded to `127.0.0.1` on the host.
+- **Headless WebGL testing/screenshots**: System `chromium` + `mesa` are pre-installed (`CHROME_BIN=/usr/bin/chromium`, `shm_size: 1gb`), so Playwright/Puppeteer or Chromium (`--headless=new --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-webgl`) can render and verify Three.js scenes inside the container.
+- **Asset optimization**: `unzip` (Kenney `.zip` CC0 3D kits), `oxipng`, `cwebp` (`libwebp`), and `woff2_compress` (`woff2`) are pre-installed for compact GitHub Pages bundles.
+- **GitHub Pages tip**: Set `base: '/<repo-name>/'` in `vite.config.ts` and deploy `dist/` via GitHub Actions (`actions/deploy-pages`) with self-hosted public fonts (e.g. `@fontsource/*` or local `.woff2` files in `public/fonts/`).

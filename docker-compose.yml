@@ -26,13 +26,16 @@ x-agy-common: &agy-common
     # Persist Antigravity CLI auth, settings, conversations, brain, and instance config
     - agy_gemini:/home/${CONTAINER_USER:-dev}/.gemini
 
+    # Persist CLI configs & auth (gh, jj, git, neovim, etc.) across rebuilds
+    - dev_config:/home/${CONTAINER_USER:-dev}/.config
+
     # Persist Rust and Python package/build caches across rebuilds
     - cargo_registry:/home/${CONTAINER_USER:-dev}/.cargo/registry
     - cargo_git:/home/${CONTAINER_USER:-dev}/.cargo/git
     - dev_cache:/home/${CONTAINER_USER:-dev}/.cache
 
     # Optional: uncomment to share host git config and SSH keys (read-only)
-    # - ~/.gitconfig:/home/${CONTAINER_USER:-dev}/.gitconfig:ro
+    # - ~/.gitconfig:/home/${CONTAINER_USER:-dev}/.config/git/config:ro
     # - ~/.ssh:/home/${CONTAINER_USER:-dev}/.ssh:ro
 
 services:
@@ -40,7 +43,12 @@ services:
   agy-dev:
     <<: *agy-common
     hostname: ${AGY_INSTANCE_NAME:-cachyos-dev}
+    shm_size: 1gb
     restart: unless-stopped
+    ports:
+      # Vite dev & preview servers (bound to host localhost for playtesting)
+      - "127.0.0.1:${VITE_PORT:-5173}:5173"
+      - "127.0.0.1:${VITE_PREVIEW_PORT:-4173}:4173"
     logging:
       driver: json-file
       options:
@@ -61,6 +69,7 @@ services:
 
 volumes:
   agy_gemini:
+  dev_config:
   cargo_registry:
   cargo_git:
   dev_cache:
