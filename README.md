@@ -90,6 +90,13 @@ docker compose logs -f agy-dev
 
 # Stop the service (will stay stopped across reboots until started again)
 docker compose stop
+
+# Dynamically forward any TCP port from the running container (no restart needed)
+./scripts/forward-port.sh 8000              # 127.0.0.1:8000 -> container:8000
+./scripts/forward-port.sh --lan 5173        # <host-lan-ip>:5173 -> container:5173
+./scripts/forward-port.sh 3000 9000:8080    # multiple / remapped ports
+./scripts/forward-port.sh --loopback 8000   # for servers bound only to 127.0.0.1
+./scripts/forward-port.sh --list            # show listening TCP ports + container IP
 ```
 
 ## Updating the Image (and State Persistence)
