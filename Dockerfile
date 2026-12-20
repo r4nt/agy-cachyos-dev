@@ -58,9 +58,28 @@ RUN pacman -Syu --noconfirm --needed \
         libwebp \
         oxipng \
         woff2 \
+        pipewire \
+        libei \
+        nasm \
+        gtk4 \
+        libadwaita \
+        sdl3 \
+        opus \
+        wayland \
+        libxkbcommon \
+        libglvnd \
     && sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
     && locale-gen \
     && rm -rf /var/cache/pacman/pkg/*
+
+# Pinned bun (baseline x64 build stays portable to older CPUs when vendored)
+RUN curl -fsSL -o /tmp/bun.zip \
+      "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip" \
+    && echo "95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d  /tmp/bun.zip" | sha256sum -c - \
+    && unzip -qjo /tmp/bun.zip '*/bun' -d /usr/local/bin \
+    && chmod 0755 /usr/local/bin/bun \
+    && rm -f /tmp/bun.zip \
+    && /usr/local/bin/bun --version
 
 # Create non-root developer user matching host UID/GID for clean bind-mount permissions
 RUN if ! getent group "${USER_GID}" >/dev/null; then \
@@ -95,6 +114,7 @@ ENV HOME=/home/${USERNAME} \
     UV_LINK_MODE=copy \
     NPM_CONFIG_CACHE=/home/${USERNAME}/.cache/npm \
     PNPM_STORE_DIR=/home/${USERNAME}/.cache/pnpm/store \
+    BUN_INSTALL_CACHE_DIR=/home/${USERNAME}/.cache/bun \
     CHROME_BIN=/usr/bin/chromium \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
     PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
@@ -113,10 +133,11 @@ RUN mkdir -p \
         "${HOME}/.cache" \
         "${HOME}/src"
 
-# Configure Rust stable toolchain and common components
+# Configure Rust stable toolchain and common components (plus pinned 1.96.0)
 ARG TOOLCHAIN_CACHE_BUST=1
 RUN rustup default stable \
-    && rustup component add clippy rustfmt rust-analyzer rust-src
+    && rustup component add clippy rustfmt rust-analyzer rust-src \
+    && rustup toolchain install 1.96.0 --component clippy,rustfmt
 
 # Use clang + mold for fast Linux linking (override per-project if needed)
 RUN printf '%s\n' \

@@ -93,6 +93,16 @@ case "${MODE}" in
         ;;
 esac
 
+# Ensure host package build dir exists with user ownership before Docker bind-mounts it
+ACTIVE_ENV_FILE="${ENV_FILE:-${PROJECT_ROOT}/.env}"
+PKG_BUILD_DIR="${HOST_PKG_BUILD_DIR:-}"
+if [[ -z "${PKG_BUILD_DIR}" && -f "${ACTIVE_ENV_FILE}" ]]; then
+    PKG_BUILD_DIR="$(sed -n 's/^HOST_PKG_BUILD_DIR=//p' "${ACTIVE_ENV_FILE}" | tail -n 1 | sed -e 's/^["'\'']//' -e 's/["'\'']$//')"
+fi
+PKG_BUILD_DIR="${PKG_BUILD_DIR:-${HOME}/.cache/punktfunk-build}"
+PKG_BUILD_DIR="${PKG_BUILD_DIR/#\~/${HOME}}"
+mkdir -p "${PKG_BUILD_DIR}"
+
 echo "==> Recreating agy-dev container (persisted ~/.gemini and cache volumes remain intact)..."
 "${COMPOSE_CMD[@]}" up -d --force-recreate agy-dev
 
@@ -112,6 +122,7 @@ echo "==> Installed versions in updated container:"
     printf "  node:     %s\n" "$(node --version)"
     printf "  npm:      %s\n" "$(npm --version)"
     printf "  pnpm:     %s\n" "$(pnpm --version)"
+    printf "  bun:      %s\n" "$(bun --version)"
     printf "  chromium: %s\n" "$(chromium --version)"
     printf "  gh:       %s\n" "$(gh --version | head -n 1)"
     printf "  jj:       %s\n" "$(jj --version)"

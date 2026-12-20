@@ -5,16 +5,18 @@ Docker + Docker Compose environment based on **CachyOS (`cachyos/cachyos-v3`)** 
 ## What's Included
 
 - **Base OS**: `cachyos/cachyos-v3:latest` (configurable via `BASE_IMAGE` in `.env`)
-- **Rust**: `rustup` (`stable`, `clippy`, `rustfmt`, `rust-analyzer`, `rust-src`), `clang` + `mold` linker, `sccache`, `cargo-nextest`, `pkgconf`, `openssl`, `cmake`, `ninja`
+- **Rust**: `rustup` (`stable` + `1.96.0`, `clippy`, `rustfmt`, `rust-analyzer`, `rust-src`), `clang` + `mold` linker, `sccache`, `cargo-nextest`, `pkgconf`, `openssl`, `cmake`, `ninja`, `nasm`
+- **Native Linux GUI / Audio / Input**: `pipewire`, `libei`, `gtk4`, `libadwaita`, `sdl3`, `opus`, `wayland`, `libxkbcommon`, `libglvnd`
 - **Python**: `python`, `pip`, `uv`, `ruff`, `pytest`
-- **Web / Three.js / Vite**: `nodejs`, `npm`, `pnpm`, headless `chromium` + `mesa` + `ttf-liberation` (with `shm_size: 1gb` for software WebGL testing/screenshots), `libwebp`, `oxipng`, `woff2`, plus Vite ports `5173` & `4173` bound to host `127.0.0.1`
+- **Web / Three.js / Vite**: `nodejs`, `npm`, `pnpm`, pinned `bun` (`1.5.0` baseline), headless `chromium` + `mesa` + `ttf-liberation` (with `shm_size: 1gb` for software WebGL testing/screenshots), `libwebp`, `oxipng`, `woff2`, plus Vite ports `5173` & `4173` bound to host `127.0.0.1`
 - **Dev CLI tools**: `git`, `gh` (GitHub CLI), `jj` (Jujutsu), `ripgrep`, `fd`, `jq`, `just`, `tmux`, `neovim`, `openssh`, `bubblewrap`
 - **Antigravity CLI**: `agy` installed via the official installer, running `agy remote-control serve` in the foreground with `restart: unless-stopped`
 - **Persistence**:
   - Host `~/src` is bind-mounted to `/home/<user>/src` (same path + matching UID/GID)
   - `~/.gemini` is persisted in a named Docker volume (`agy_gemini`), preserving OAuth sign-in, `settings.json`, Remote Control instance name, conversations, and brain state across container rebuilds and host reboots
   - `~/.config` is persisted in a named Docker volume (`dev_config`), preserving `gh` auth, `jj` config, and `git` config (`GIT_CONFIG_GLOBAL=~/.config/git/config`) across rebuilds
-  - Cargo registry/git caches and `~/.cache` (`uv`, `ruff`, `sccache`, `npm`, `pnpm`) are persisted in named volumes
+  - Cargo registry/git caches and `~/.cache` (`uv`, `ruff`, `sccache`, `npm`, `pnpm`, `bun`) are persisted in named volumes
+  - Host `${HOST_PKG_BUILD_DIR:-~/.cache/punktfunk-build}` is bind-mounted to `~/.cache/punktfunk-build` so built Arch/CachyOS `.pkg.tar.zst` packages are directly visible to host install/deploy scripts
 
 ## Quick Start
 
