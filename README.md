@@ -17,6 +17,7 @@ Docker + Docker Compose environment based on **CachyOS (`cachyos/cachyos-v3`)** 
   - `~/.config` is persisted in a named Docker volume (`dev_config`), preserving `gh` auth, `jj` config, and `git` config (`GIT_CONFIG_GLOBAL=~/.config/git/config`) across rebuilds
   - Cargo registry/git caches and `~/.cache` (`uv`, `ruff`, `sccache`, `npm`, `pnpm`, `bun`) are persisted in named volumes
   - Host `${HOST_PKG_BUILD_DIR:-~/.cache/punktfunk-build}` is bind-mounted to `~/.cache/punktfunk-build` so built Arch/CachyOS `.pkg.tar.zst` packages are directly visible to host install/deploy scripts
+  - Host `${HOST_PUNKTFUNK_DEBUG_DIR:-~/.cache/punktfunk-debug}` is bind-mounted **read-only** to `~/.cache/punktfunk-debug:ro` for host logs & world-readable config snapshots
 
 ## Quick Start
 
@@ -99,6 +100,10 @@ docker compose stop
 ./scripts/forward-port.sh 3000 9000:8080    # multiple / remapped ports
 ./scripts/forward-port.sh --loopback 8000   # for servers bound only to 127.0.0.1
 ./scripts/forward-port.sh --list            # show listening TCP ports + container IP
+
+# Mirror host punktfunk logs & world-readable configs into ~/.cache/punktfunk-debug (read-only in container)
+./scripts/punktfunk-debug-sync.sh                   # one-shot snapshot
+./scripts/punktfunk-debug-sync.sh --install-service # always-on systemd user service
 ```
 
 ## Updating the Image (and State Persistence)

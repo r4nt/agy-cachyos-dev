@@ -38,6 +38,10 @@ x-agy-common: &agy-common
     # are directly available on the host for install/deploy scripts
     - ${HOST_PKG_BUILD_DIR:-${HOME}/.cache/punktfunk-build}:/home/${CONTAINER_USER:-dev}/.cache/punktfunk-build
 
+    # Read-only mirror of host punktfunk logs and world-readable config snapshots
+    # (populated on the host by ./scripts/punktfunk-debug-sync.sh)
+    - ${HOST_PUNKTFUNK_DEBUG_DIR:-${HOME}/.cache/punktfunk-debug}:/home/${CONTAINER_USER:-dev}/.cache/punktfunk-debug:ro
+
     # Optional: uncomment to share host git config and SSH keys (read-only)
     # - ~/.gitconfig:/home/${CONTAINER_USER:-dev}/.config/git/config:ro
     # - ~/.ssh:/home/${CONTAINER_USER:-dev}/.ssh:ro

@@ -93,15 +93,20 @@ if [[ -n "${ENV_FILE}" ]]; then
     COMPOSE_CMD+=(--env-file "${ENV_FILE}")
 fi
 
-# Ensure host package build dir exists with user ownership before Docker bind-mounts it
+# Ensure host bind-mount cache dirs exist with user ownership before Docker mounts them
 ACTIVE_ENV_FILE="${ENV_FILE:-${PROJECT_ROOT}/.env}"
-PKG_BUILD_DIR="${HOST_PKG_BUILD_DIR:-}"
-if [[ -z "${PKG_BUILD_DIR}" && -f "${ACTIVE_ENV_FILE}" ]]; then
-    PKG_BUILD_DIR="$(sed -n 's/^HOST_PKG_BUILD_DIR=//p' "${ACTIVE_ENV_FILE}" | tail -n 1 | sed -e 's/^["'\'']//' -e 's/["'\'']$//')"
-fi
-PKG_BUILD_DIR="${PKG_BUILD_DIR:-${HOME}/.cache/punktfunk-build}"
-PKG_BUILD_DIR="${PKG_BUILD_DIR/#\~/${HOME}}"
-mkdir -p "${PKG_BUILD_DIR}"
+resolve_host_dir() {
+    local var_name="$1"
+    local default_val="$2"
+    local val="${!var_name:-}"
+    if [[ -z "${val}" && -f "${ACTIVE_ENV_FILE}" ]]; then
+        val="$(sed -n "s/^${var_name}=//p" "${ACTIVE_ENV_FILE}" | tail -n 1 | sed -e 's/^["'\'']//' -e 's/["'\'']$//')"
+    fi
+    val="${val:-${default_val}}"
+    printf '%s\n' "${val/#\~/${HOME}}"
+}
+mkdir -p "$(resolve_host_dir HOST_PKG_BUILD_DIR "${HOME}/.cache/punktfunk-build")"
+mkdir -p "$(resolve_host_dir HOST_PUNKTFUNK_DEBUG_DIR "${HOME}/.cache/punktfunk-debug")"
 
 UP_ARGS=(up -d)
 if [[ "${BUILD_FIRST}" == true ]]; then
