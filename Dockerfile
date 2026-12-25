@@ -104,6 +104,9 @@ RUN if ! getent group "${USER_GID}" >/dev/null; then \
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 0755 /usr/local/bin/entrypoint.sh
 
+COPY container-AGENTS.md /usr/local/share/agy/container-AGENTS.md
+RUN chmod 0644 /usr/local/share/agy/container-AGENTS.md
+
 USER ${USERNAME}
 WORKDIR /home/${USERNAME}
 

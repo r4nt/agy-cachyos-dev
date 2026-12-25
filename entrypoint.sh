@@ -30,6 +30,17 @@ fi
 
 cd "${TARGET_DIR}"
 
+# Keep managed global container environment rule in ~/.gemini/AGENTS.md up to date
+# (only overwrites if absent or still carrying the managed header; ~/.gemini/GEMINI.md stays user-owned)
+CONTAINER_RULE_SRC="/usr/local/share/agy/container-AGENTS.md"
+CONTAINER_RULE_DST="${HOME}/.gemini/AGENTS.md"
+if [ -f "${CONTAINER_RULE_SRC}" ]; then
+    mkdir -p "${HOME}/.gemini"
+    if [ ! -f "${CONTAINER_RULE_DST}" ] || head -n 1 "${CONTAINER_RULE_DST}" 2>/dev/null | grep -qx '<!-- managed-by: agy-cachyos-dev -->'; then
+        cp "${CONTAINER_RULE_SRC}" "${CONTAINER_RULE_DST}"
+    fi
+fi
+
 # Persist the Remote Control instance name in ~/.gemini/config/config.json if provided
 if [ -n "${AGY_INSTANCE_NAME:-}" ]; then
     mkdir -p "${HOME}/.gemini/config"

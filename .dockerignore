@@ -2,6 +2,7 @@
 .jj
 .env
 .env.*
+AGENTS.md
 README.md
 docker-compose.yml
 scripts/
