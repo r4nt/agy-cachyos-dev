@@ -1,3 +1,5 @@
 .env
 .login-io/
 .login-url.txt
+__pycache__/
+*.pyc

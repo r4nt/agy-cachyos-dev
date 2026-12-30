@@ -24,6 +24,7 @@ Guidance for coding agents working on this Docker + Docker Compose repository (`
 - `~/.cache` (`dev_cache` volume) + `cargo_registry` / `cargo_git` -> Rust/Python/Node/Bun caches.
 - `~/.cache/punktfunk-build` -> host bind mount for built Arch/CachyOS `.pkg.tar.zst` packages.
 - `~/.cache/punktfunk-debug` -> **read-only** (`:ro`) host bind mount populated by [scripts/punktfunk-debug-sync.sh](scripts/punktfunk-debug-sync.sh). Never expose private keys, `0600` secrets, or live host UNIX sockets through this mount.
+- `~/.cache/punktfunk-e2e` -> narrow host bind mount holding only the `0600` `runner.sock` Unix socket for the host-side air-gapped E2E test broker (never mount `/var/run/docker.sock` or make `agy-dev` privileged). Host setup lives in [punktfunk/e2e-setup.sh](punktfunk/e2e-setup.sh) and [punktfunk/broker.py](punktfunk/broker.py), which install runtime artifacts outside `~/src` under `~/.local/libexec/punktfunk-e2e/`.
 
 ## Inner-Agent Environment Rule
 

@@ -18,6 +18,7 @@ Docker + Docker Compose environment based on **CachyOS (`cachyos/cachyos-v3`)** 
   - Cargo registry/git caches and `~/.cache` (`uv`, `ruff`, `sccache`, `npm`, `pnpm`, `bun`) are persisted in named volumes
   - Host `${HOST_PKG_BUILD_DIR:-~/.cache/punktfunk-build}` is bind-mounted to `~/.cache/punktfunk-build` so built Arch/CachyOS `.pkg.tar.zst` packages are directly visible to host install/deploy scripts
   - Host `${HOST_PUNKTFUNK_DEBUG_DIR:-~/.cache/punktfunk-debug}` is bind-mounted **read-only** to `~/.cache/punktfunk-debug:ro` for host logs & world-readable config snapshots
+  - Host `${HOST_PUNKTFUNK_E2E_DIR:-~/.cache/punktfunk-e2e}` is bind-mounted to `~/.cache/punktfunk-e2e` for the narrow host-side E2E runner Unix socket (`runner.sock`)
 
 ## Quick Start
 
@@ -104,6 +105,10 @@ docker compose stop
 # Mirror host punktfunk logs & world-readable configs into ~/.cache/punktfunk-debug (read-only in container)
 ./scripts/punktfunk-debug-sync.sh                   # one-shot snapshot
 ./scripts/punktfunk-debug-sync.sh --install-service # always-on systemd user service
+
+# Set up the host-side air-gapped rootless-Podman E2E runner broker (see punktfunk/README.md)
+./punktfunk/e2e-setup.sh                            # build pf-e2e-rig, install broker & socket
+./punktfunk/e2e-setup.sh --status                   # inspect broker image & socket status
 ```
 
 ## Updating the Image (and State Persistence)

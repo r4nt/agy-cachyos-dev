@@ -107,6 +107,7 @@ resolve_host_dir() {
 }
 mkdir -p "$(resolve_host_dir HOST_PKG_BUILD_DIR "${HOME}/.cache/punktfunk-build")"
 mkdir -p "$(resolve_host_dir HOST_PUNKTFUNK_DEBUG_DIR "${HOME}/.cache/punktfunk-debug")"
+mkdir -p "$(resolve_host_dir HOST_PUNKTFUNK_E2E_DIR "${HOME}/.cache/punktfunk-e2e")"
 
 echo "==> Recreating agy-dev container (persisted ~/.gemini and cache volumes remain intact)..."
 "${COMPOSE_CMD[@]}" up -d --force-recreate agy-dev

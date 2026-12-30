@@ -42,6 +42,9 @@ x-agy-common: &agy-common
     # (populated on the host by ./scripts/punktfunk-debug-sync.sh)
     - ${HOST_PUNKTFUNK_DEBUG_DIR:-${HOME}/.cache/punktfunk-debug}:/home/${CONTAINER_USER:-dev}/.cache/punktfunk-debug:ro
 
+    # Narrow socket directory for triggering the host-side E2E test broker
+    - ${HOST_PUNKTFUNK_E2E_DIR:-${HOME}/.cache/punktfunk-e2e}:/home/${CONTAINER_USER:-dev}/.cache/punktfunk-e2e
+
     # Optional: uncomment to share host git config and SSH keys (read-only)
     # - ~/.gitconfig:/home/${CONTAINER_USER:-dev}/.config/git/config:ro
     # - ~/.ssh:/home/${CONTAINER_USER:-dev}/.ssh:ro
